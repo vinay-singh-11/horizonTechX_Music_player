@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Advanced Creative Music Player</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:sans-serif;
+    background:linear-gradient(-45deg,#0f2027,#203a43,#2c5364,#1a1a2e);
+    background-size:400% 400%;
+    animation:gradientBG 10s ease infinite;
+}
+
+@keyframes gradientBG{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.player{
+    width:380px;
+    padding:25px;
+    border-radius:20px;
+    backdrop-filter:blur(20px);
+    background:rgba(255,255,255,0.05);
+    box-shadow:0 0 40px rgba(0,255,255,0.3);
+    text-align:center;
+    color:white;
+}
+
+.cover{
+    width:150px;
+    height:150px;
+    margin:auto;
+    border-radius:50%;
+    overflow:hidden;
+    box-shadow:0 0 20px #00ffff;
+    animation:rotate 8s linear infinite;
+}
+
+.cover img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+@keyframes rotate{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+}
+
+h2{margin:15px 0 5px;}
+p{opacity:0.8;}
+
+.controls{
+    margin:15px 0;
+}
+
+.controls button{
+    margin:10px;
+    padding:12px 15px;
+    border:none;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:18px;
+    background:linear-gradient(45deg,#00ffff,#00ff99);
+    color:black;
+    transition:0.3s;
+}
+
+.controls button:hover{
+    transform:scale(1.2);
+    box-shadow:0 0 15px #00ffff;
+}
+
+.progress-container{
+    width:100%;
+    height:6px;
+    background:#333;
+    border-radius:10px;
+    margin:15px 0;
+    cursor:pointer;
+}
+
+.progress{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#00ffff,#00ff99);
+    border-radius:10px;
+}
+
+.volume{
+    width:100%;
+}
+
+.playlist{
+    margin-top:15px;
+    max-height:120px;
+    overflow-y:auto;
+    text-align:left;
+}
+
+.playlist li{
+    padding:6px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.playlist li:hover{
+    background:#00ffff;
+    color:black;
+}
+
+.active{
+    background:#00ff99;
+    color:black;
+}
+</style>
+</head>
+
+<body>
+
+<div class="player">
+
+<div class="cover">
+    <img id="coverImg" src="images/cover1.jpg">
+</div>
+
+<h2 id="title"></h2>
+<p id="artist"></p>
+
+<div class="controls">
+    <button onclick="prevSong()">⏮</button>
+    <button id="playBtn" onclick="playPause()">▶</button>
+    <button onclick="nextSong()">⏭</button>
+</div>
+<div class="progress-container" onclick="setProgress(event)">
+    <div class="progress" id="progress"></div>
+</div>
+<input type="range" min="0" max="1" step="0.01" value="1"
+       class="volume" onchange="changeVolume(this.value)">
+<ul class="playlist" id="playlist"></ul>
+</div>
+<audio id="audio"></audio>
+<script>
+const songs=[
+ {name:"song1.mp3",title:"Hanuman Chalisha",artist:"Artist A",cover:"cover1.png"},
+ {name:"song2.mp3",title:"Shree Ram Janki",artist:"Artist B",cover:"cover2.png"},
+ {name:"song3.mp3",title:"Karpoor Gauram",artist:"Artist C",cover:"cover3.png"},
+ {name:"song4.mp3",title:"Prabhu Chle Aana",artist:"Artist D",cover:"cover4.png"},
+ {name:"song5.mp3",title:"Teen Baad ke Dhari ",artist:"Artist E",cover:"cover5.png"},
+ {name:"song6.mp3",title:"Gayatri Mantra",artist:"Artist F",cover:"cover6.png"}
+];
+let songIndex=0;
+const audio=document.getElementById("audio");
+const title=document.getElementById("title");
+const artist=document.getElementById("artist");
+const progress=document.getElementById("progress");
+const playBtn=document.getElementById("playBtn");
+const playlist=document.getElementById("playlist");
+const coverImg=document.getElementById("coverImg");
+function loadSong(index){
+ audio.src=songs[index].name;
+ title.innerText=songs[index].title;
+ artist.innerText=songs[index].artist;
+ coverImg.src=songs[index].cover;
+ highlightActive();
+}
+
+function playPause(){
+ if(audio.paused){
+   audio.play();
+   playBtn.innerText="⏸";
+ }else{
+   audio.pause();
+   playBtn.innerText="▶";
+ }
+}
+function nextSong(){
+ songIndex=(songIndex+1)%songs.length;
+ loadSong(songIndex);
+ audio.play();
+ playBtn.innerText="⏸";
+}
+function prevSong(){
+ songIndex=(songIndex-1+songs.length)%songs.length;
+ loadSong(songIndex);
+ audio.play();
+ playBtn.innerText="⏸";
+}
+audio.addEventListener("timeupdate",()=>{
+ if(audio.duration){
+  progress.style.width=(audio.currentTime/audio.duration)*100+"%";
+ }
+});
+function setProgress(e){
+ const width=e.currentTarget.clientWidth;
+ const clickX=e.offsetX;
+ if(audio.duration){
+  audio.currentTime=(clickX/width)*audio.duration;
+ }
+}
+function changeVolume(value){
+ audio.volume=value;
+}
+audio.addEventListener("ended",nextSong);
+function loadPlaylist(){
+ songs.forEach((song,index)=>{
+   const li=document.createElement("li");
+   li.innerText=song.title;
+   li.onclick=()=>{
+     songIndex=index;
+     loadSong(songIndex);
+     audio.play();
+     playBtn.innerText="⏸";
+   }
+   playlist.appendChild(li);
+ });
+}
+function highlightActive(){
+ const items=playlist.querySelectorAll("li");
+ items.forEach(item=>item.classList.remove("active"));
+ if(items[songIndex]) items[songIndex].classList.add("active");
+}
+loadSong(songIndex);
+loadPlaylist();
+</script>
+</body>
+</html>
